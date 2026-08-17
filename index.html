@@ -1,0 +1,1418 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>15 Puzzle PRO MAX</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    min-height:100vh;
+    font-family:Arial,sans-serif;
+    color:#fff;
+    background:
+      radial-gradient(circle at 20% 10%,#263bff55,transparent 30%),
+      radial-gradient(circle at 80% 80%,#ff00aa33,transparent 30%),
+      linear-gradient(135deg,#070b1c,#111936 55%,#080b18);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:16px;
+    overflow-x:hidden;
+}
+
+button{font-family:inherit}
+
+.app{
+    width:100%;
+    max-width:520px;
+}
+
+.screen{
+    display:none;
+    animation:fade .35s ease;
+}
+
+.screen.active{display:block}
+
+@keyframes fade{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:none}
+}
+
+/* HOME */
+
+.home{
+    text-align:center;
+    padding:35px 22px;
+    border:1px solid #ffffff18;
+    background:#ffffff0b;
+    border-radius:28px;
+    backdrop-filter:blur(18px);
+    box-shadow:0 25px 70px #0008;
+}
+
+.logo{
+    font-size:72px;
+    animation:float 2s ease-in-out infinite;
+}
+
+@keyframes float{
+    50%{transform:translateY(-8px) rotate(3deg)}
+}
+
+.home h1{
+    font-size:clamp(36px,10vw,58px);
+    margin:8px 0;
+    background:linear-gradient(90deg,#00e5ff,#7c4dff,#ff4fd8);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+.home p{
+    color:#b8c3df;
+    margin-bottom:25px;
+}
+
+.section-title{
+    color:#9eabd0;
+    font-size:13px;
+    margin-bottom:10px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+}
+
+.difficulties{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:18px;
+}
+
+.diff{
+    border:1px solid #ffffff18;
+    background:#ffffff0b;
+    color:#fff;
+    padding:13px 5px;
+    border-radius:13px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.diff strong{display:block;font-size:14px}
+.diff small{color:#8e9abb}
+
+.diff.selected{
+    background:linear-gradient(135deg,#006eff,#7c35ff);
+    box-shadow:0 0 20px #5d4cff55;
+    transform:translateY(-2px);
+}
+
+.start{
+    width:100%;
+    border:0;
+    padding:16px;
+    border-radius:15px;
+    color:#fff;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    background:linear-gradient(135deg,#00c853,#00e5ff);
+    box-shadow:0 10px 25px #00d9ff33;
+    transition:.2s;
+}
+
+.start:hover{transform:translateY(-3px);filter:brightness(1.1)}
+
+.home-best{
+    margin-top:18px;
+    color:#8f9bbd;
+    font-size:14px;
+}
+
+/* GAME */
+
+.header{
+    text-align:center;
+    margin-bottom:12px;
+}
+
+.header h2{
+    font-size:30px;
+}
+
+.header span{
+    color:#8f9bbd;
+    font-size:13px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:7px;
+    margin-bottom:10px;
+}
+
+.stat{
+    background:#ffffff0c;
+    border:1px solid #ffffff12;
+    border-radius:12px;
+    padding:8px 3px;
+    text-align:center;
+}
+
+.stat small{
+    display:block;
+    color:#8995b8;
+    font-size:10px;
+    margin-bottom:3px;
+}
+
+.stat b{font-size:17px}
+
+.board-wrap{
+    position:relative;
+}
+
+.board{
+    position:relative;
+    width:100%;
+    aspect-ratio:1;
+    padding:8px;
+    border-radius:21px;
+    background:#050815;
+    border:1px solid #ffffff18;
+    box-shadow:0 20px 45px #0008,inset 0 0 20px #0008;
+    touch-action:none;
+    user-select:none;
+}
+
+.tile{
+    position:absolute;
+    width:calc((100% - 40px)/4);
+    height:calc((100% - 40px)/4);
+    border:0;
+    border-radius:14px;
+    color:white;
+    font-size:clamp(22px,7vw,36px);
+    font-weight:bold;
+    cursor:pointer;
+    background:linear-gradient(145deg,#00c6ff,#315cff 55%,#7c32ff);
+    box-shadow:0 6px 14px #0007,inset 0 1px 1px #ffffff55;
+    transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .15s;
+}
+
+.tile:hover{filter:brightness(1.15)}
+
+.tile:active{filter:brightness(.9)}
+
+.tile.empty{
+    opacity:0;
+    pointer-events:none;
+}
+
+.controls{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:7px;
+    margin-top:10px;
+}
+
+.ctrl{
+    border:0;
+    border-radius:11px;
+    padding:11px 4px;
+    color:#fff;
+    background:#ffffff12;
+    border:1px solid #ffffff12;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:bold;
+    transition:.15s;
+}
+
+.ctrl:hover{
+    background:#ffffff20;
+    transform:translateY(-2px);
+}
+
+.message{
+    min-height:34px;
+    text-align:center;
+    padding-top:8px;
+    color:#8dffcf;
+    font-size:14px;
+}
+
+/* PAUSE */
+
+.pause-overlay{
+    position:absolute;
+    inset:0;
+    z-index:20;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    border-radius:21px;
+    background:#050815dd;
+    backdrop-filter:blur(8px);
+}
+
+.pause-overlay.show{display:flex}
+
+.pause-box{text-align:center}
+
+.pause-box div{
+    font-size:55px;
+    margin-bottom:10px;
+}
+
+.pause-box h3{font-size:27px}
+
+/* WIN */
+
+.win-modal{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:#02030dcc;
+    backdrop-filter:blur(10px);
+}
+
+.win-modal.show{display:flex}
+
+.win-card{
+    width:100%;
+    max-width:400px;
+    text-align:center;
+    padding:32px 22px;
+    border-radius:26px;
+    background:linear-gradient(145deg,#182451,#10162d);
+    border:1px solid #ffffff20;
+    box-shadow:0 30px 90px #000;
+    animation:pop .45s cubic-bezier(.2,1.5,.5,1);
+}
+
+@keyframes pop{
+    from{transform:scale(.5);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+
+.trophy{
+    font-size:70px;
+    margin-bottom:5px;
+}
+
+.win-card h2{
+    font-size:35px;
+    color:#ffd54a;
+}
+
+.stars{
+    font-size:35px;
+    margin:10px;
+    letter-spacing:4px;
+}
+
+.result{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin:18px 0;
+}
+
+.result div{
+    padding:12px;
+    border-radius:12px;
+    background:#ffffff0b;
+}
+
+.result small{
+    display:block;
+    color:#8995b8;
+}
+
+.result b{font-size:20px}
+
+.win-buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+}
+
+.win-buttons button{
+    border:0;
+    padding:14px;
+    border-radius:12px;
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.play-again{
+    background:linear-gradient(135deg,#00c853,#00a9ff);
+}
+
+.go-home{
+    background:#ffffff15;
+}
+
+/* CONFETTI */
+
+.confetti{
+    position:fixed;
+    top:-20px;
+    width:9px;
+    height:15px;
+    z-index:200;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(720deg);
+        opacity:.8;
+    }
+}
+
+@media(max-width:390px){
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .stat b{font-size:14px}
+    .controls{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- HOME -->
+<section id="home" class="screen active">
+<div class="home">
+
+    <div class="logo">🧩</div>
+
+    <h1>15 PUZZLE</h1>
+
+    <p>
+        Think fast. Move smart. Beat your best score!
+    </p>
+
+    <div class="section-title">Choose Difficulty</div>
+
+    <div class="difficulties">
+
+        <button class="diff selected" data-level="easy">
+            🟢
+            <strong>Easy</strong>
+            <small>100 moves</small>
+        </button>
+
+        <button class="diff" data-level="medium">
+            🟡
+            <strong>Medium</strong>
+            <small>250 moves</small>
+        </button>
+
+        <button class="diff" data-level="hard">
+            🔴
+            <strong>Hard</strong>
+            <small>500 moves</small>
+        </button>
+
+    </div>
+
+    <button class="start" onclick="startGame()">
+        🎮 START GAME
+    </button>
+
+    <div class="home-best">
+        🏆 Best Moves:
+        <b id="homeBest">--</b>
+    </div>
+
+</div>
+</section>
+
+
+<!-- GAME -->
+<section id="game" class="screen">
+
+    <div class="header">
+        <h2>🧩 15 Puzzle</h2>
+        <span id="levelText">EASY MODE</span>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <small>MOVES</small>
+            <b id="moves">0</b>
+        </div>
+
+        <div class="stat">
+            <small>TIME</small>
+            <b id="time">00:00</b>
+        </div>
+
+        <div class="stat">
+            <small>MISTAKES</small>
+            <b id="mistakes">0</b>
+        </div>
+
+        <div class="stat">
+            <small>BEST</small>
+            <b id="best">--</b>
+        </div>
+
+    </div>
+
+    <div class="board-wrap">
+
+        <div id="board" class="board"></div>
+
+        <div id="pauseOverlay" class="pause-overlay">
+            <div class="pause-box">
+                <div>⏸️</div>
+                <h3>GAME PAUSED</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls">
+
+        <button class="ctrl" onclick="newGame()">
+            🔀 New
+        </button>
+
+        <button class="ctrl" onclick="resetGame()">
+            ↩️ Reset
+        </button>
+
+        <button class="ctrl" onclick="togglePause()">
+            ⏸️ Pause
+        </button>
+
+        <button id="soundBtn" class="ctrl" onclick="toggleSound()">
+            🔊 Sound
+        </button>
+
+    </div>
+
+    <div id="message" class="message"></div>
+
+</section>
+
+</div>
+
+
+<!-- WIN MODAL -->
+
+<div id="winModal" class="win-modal">
+
+    <div class="win-card">
+
+        <div class="trophy">🏆</div>
+
+        <h2>YOU WIN!</h2>
+
+        <div id="stars" class="stars">
+            ⭐⭐⭐
+        </div>
+
+        <div class="result">
+
+            <div>
+                <small>Moves</small>
+                <b id="finalMoves">0</b>
+            </div>
+
+            <div>
+                <small>Time</small>
+                <b id="finalTime">00:00</b>
+            </div>
+
+            <div>
+                <small>Mistakes</small>
+                <b id="finalMistakes">0</b>
+            </div>
+
+            <div>
+                <small>Difficulty</small>
+                <b id="finalLevel">Easy</b>
+            </div>
+
+        </div>
+
+        <div class="win-buttons">
+
+            <button class="play-again" onclick="playAgain()">
+                🎮 Play Again
+            </button>
+
+            <button class="go-home" onclick="goHome()">
+                🏠 Home
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ============================
+   ELEMENTS
+============================ */
+
+const home = document.getElementById("home");
+const game = document.getElementById("game");
+const board = document.getElementById("board");
+
+const movesEl = document.getElementById("moves");
+const timeEl = document.getElementById("time");
+const mistakesEl = document.getElementById("mistakes");
+const bestEl = document.getElementById("best");
+const homeBest = document.getElementById("homeBest");
+
+const message = document.getElementById("message");
+const soundBtn = document.getElementById("soundBtn");
+
+const pauseOverlay =
+    document.getElementById("pauseOverlay");
+
+const winModal =
+    document.getElementById("winModal");
+
+const finalMoves =
+    document.getElementById("finalMoves");
+
+const finalTime =
+    document.getElementById("finalTime");
+
+const finalMistakes =
+    document.getElementById("finalMistakes");
+
+const finalLevel =
+    document.getElementById("finalLevel");
+
+const stars =
+    document.getElementById("stars");
+
+const levelText =
+    document.getElementById("levelText");
+
+
+/* ============================
+   GAME STATE
+============================ */
+
+let puzzle = [];
+
+let moves = 0;
+let mistakes = 0;
+let seconds = 0;
+
+let timer = null;
+
+let started = false;
+let paused = false;
+let soundOn = true;
+
+let audio = null;
+
+let difficulty = "easy";
+
+const levels = {
+    easy: {
+        name:"Easy",
+        shuffle:100
+    },
+    medium: {
+        name:"Medium",
+        shuffle:250
+    },
+    hard: {
+        name:"Hard",
+        shuffle:500
+    }
+};
+
+const solved = [
+    1,2,3,4,
+    5,6,7,8,
+    9,10,11,12,
+    13,14,15,0
+];
+
+
+/* ============================
+   DIFFICULTY
+============================ */
+
+document.querySelectorAll(".diff").forEach(btn=>{
+
+    btn.addEventListener("click",()=>{
+
+        document.querySelectorAll(".diff")
+        .forEach(x=>x.classList.remove("selected"));
+
+        btn.classList.add("selected");
+
+        difficulty =
+            btn.dataset.level;
+
+        updateBest();
+
+    });
+
+});
+
+
+/* ============================
+   AUDIO
+============================ */
+
+function initAudio(){
+
+    if(!audio){
+
+        audio = new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+
+    }
+
+    if(audio.state === "suspended")
+        audio.resume();
+}
+
+
+function tone(freq,duration=.08,type="sine",vol=.06){
+
+    if(!soundOn) return;
+
+    initAudio();
+
+    const osc =
+        audio.createOscillator();
+
+    const gain =
+        audio.createGain();
+
+    osc.type = type;
+    osc.frequency.value = freq;
+
+    gain.gain.setValueAtTime(
+        vol,
+        audio.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        .001,
+        audio.currentTime + duration
+    );
+
+    osc.connect(gain);
+    gain.connect(audio.destination);
+
+    osc.start();
+
+    osc.stop(
+        audio.currentTime + duration
+    );
+}
+
+
+function moveSound(){
+    tone(500,.07,"sine",.06);
+}
+
+
+function errorSound(){
+    tone(130,.12,"square",.035);
+}
+
+
+function clickSound(){
+    tone(350,.05,"sine",.04);
+}
+
+
+function winSound(){
+
+    if(!soundOn) return;
+
+    const notes=[
+        523,659,784,988,1175
+    ];
+
+    notes.forEach((n,i)=>{
+
+        setTimeout(
+            ()=>tone(n,.25,"sine",.09),
+            i*150
+        );
+
+    });
+}
+
+
+function toggleSound(){
+
+    soundOn=!soundOn;
+
+    soundBtn.textContent =
+        soundOn ? "🔊 Sound" : "🔇 Muted";
+
+    if(soundOn){
+
+        initAudio();
+        tone(700,.08);
+    }
+}
+
+
+/* ============================
+   START GAME
+============================ */
+
+function startGame(){
+
+    initAudio();
+    clickSound();
+
+    home.classList.remove("active");
+    game.classList.add("active");
+
+    newGame();
+}
+
+
+/* ============================
+   NEW GAME
+============================ */
+
+function newGame(){
+
+    clickSound();
+
+    clearInterval(timer);
+
+    puzzle = [...solved];
+
+    const amount =
+        levels[difficulty].shuffle;
+
+    for(let i=0;i<amount;i++)
+        legalShuffle();
+
+    moves=0;
+    mistakes=0;
+    seconds=0;
+
+    started=false;
+    paused=false;
+
+    pauseOverlay.classList.remove("show");
+
+    levelText.textContent =
+        levels[difficulty].name.toUpperCase()
+        + " MODE";
+
+    message.textContent="";
+
+    updateStats();
+    updateBest();
+
+    render();
+}
+
+
+/* ============================
+   LEGAL SHUFFLE
+============================ */
+
+function legalShuffle(){
+
+    const empty =
+        puzzle.indexOf(0);
+
+    const possible =
+        possibleMoves(empty);
+
+    const pick =
+        possible[
+            Math.floor(
+                Math.random()*possible.length
+            )
+        ];
+
+    [puzzle[empty],puzzle[pick]] =
+    [puzzle[pick],puzzle[empty]];
+}
+
+
+/* ============================
+   POSSIBLE MOVES
+============================ */
+
+function possibleMoves(empty){
+
+    const result=[];
+
+    const row=Math.floor(empty/4);
+    const col=empty%4;
+
+    if(row>0) result.push(empty-4);
+    if(row<3) result.push(empty+4);
+    if(col>0) result.push(empty-1);
+    if(col<3) result.push(empty+1);
+
+    return result;
+}
+
+
+/* ============================
+   RENDER
+============================ */
+
+function render(){
+
+    board.innerHTML="";
+
+    puzzle.forEach((num,index)=>{
+
+        const tile =
+            document.createElement("button");
+
+        tile.className="tile";
+
+        if(num===0){
+
+            tile.classList.add("empty");
+
+        }else{
+
+            tile.textContent=num;
+
+            tile.onclick=()=>{
+                move(index);
+            };
+
+        }
+
+        /*
+          Position tiles like
+          a real sliding puzzle.
+        */
+
+        const row=Math.floor(index/4);
+        const col=index%4;
+
+        tile.style.transform =
+            `translate(
+                calc(${col} * (100% + 8px)),
+                calc(${row} * (100% + 8px))
+            )`;
+
+        board.appendChild(tile);
+
+    });
+}
+
+
+/* ============================
+   MOVE
+============================ */
+
+function move(index){
+
+    if(paused) return;
+
+    const empty =
+        puzzle.indexOf(0);
+
+    if(!possibleMoves(empty).includes(index)){
+
+        mistakes++;
+
+        mistakesEl.textContent=mistakes;
+
+        errorSound();
+
+        message.textContent =
+            "❌ That tile can't move!";
+
+        setTimeout(()=>{
+            message.textContent="";
+        },700);
+
+        return;
+    }
+
+    if(!started){
+
+        started=true;
+
+        startTimer();
+    }
+
+    [puzzle[index],puzzle[empty]] =
+    [puzzle[empty],puzzle[index]];
+
+    moves++;
+
+    moveSound();
+
+    updateStats();
+
+    render();
+
+    checkWin();
+}
+
+
+/* ============================
+   TIMER
+============================ */
+
+function startTimer(){
+
+    clearInterval(timer);
+
+    timer=setInterval(()=>{
+
+        if(!paused){
+
+            seconds++;
+
+            timeEl.textContent =
+                formatTime(seconds);
+
+        }
+
+    },1000);
+}
+
+
+function formatTime(total){
+
+    const min =
+        Math.floor(total/60)
+        .toString()
+        .padStart(2,"0");
+
+    const sec =
+        (total%60)
+        .toString()
+        .padStart(2,"0");
+
+    return `${min}:${sec}`;
+}
+
+
+/* ============================
+   STATS
+============================ */
+
+function updateStats(){
+
+    movesEl.textContent=moves;
+    mistakesEl.textContent=mistakes;
+    timeEl.textContent=formatTime(seconds);
+}
+
+
+/* ============================
+   BEST
+============================ */
+
+function bestKey(){
+
+    return "15PuzzleBest_"+difficulty;
+}
+
+
+function updateBest(){
+
+    const value =
+        localStorage.getItem(bestKey());
+
+    bestEl.textContent =
+        value ?? "--";
+
+    homeBest.textContent =
+        value ?? "--";
+}
+
+
+function saveBest(){
+
+    const old =
+        localStorage.getItem(bestKey());
+
+    if(old===null || moves<Number(old)){
+
+        localStorage.setItem(
+            bestKey(),
+            moves
+        );
+
+        return true;
+    }
+
+    return false;
+}
+
+
+/* ============================
+   WIN
+============================ */
+
+function checkWin(){
+
+    const won =
+        puzzle.every(
+            (v,i)=>v===solved[i]
+        );
+
+    if(!won) return;
+
+    clearInterval(timer);
+
+    started=false;
+
+    const newBest=saveBest();
+
+    winSound();
+
+    createConfetti();
+
+    finalMoves.textContent=moves;
+
+    finalTime.textContent=
+        formatTime(seconds);
+
+    finalMistakes.textContent=
+        mistakes;
+
+    finalLevel.textContent=
+        levels[difficulty].name;
+
+    /*
+       STAR RATING
+    */
+
+    let starCount=3;
+
+    if(mistakes>5) starCount=2;
+    if(mistakes>12) starCount=1;
+
+    if(seconds>180 && starCount>2)
+        starCount=2;
+
+    stars.textContent =
+        "⭐".repeat(starCount)
+        + "☆".repeat(3-starCount);
+
+    message.textContent =
+        newBest
+        ? "🏆 NEW BEST SCORE!"
+        : "🎉 Puzzle Solved!";
+
+    setTimeout(()=>{
+        winModal.classList.add("show");
+    },500);
+
+    updateBest();
+}
+
+
+/* ============================
+   PAUSE
+============================ */
+
+function togglePause(){
+
+    if(!started) return;
+
+    paused=!paused;
+
+    pauseOverlay.classList.toggle(
+        "show",
+        paused
+    );
+
+    clickSound();
+}
+
+
+/* ============================
+   RESET
+============================ */
+
+function resetGame(){
+
+    clickSound();
+
+    clearInterval(timer);
+
+    puzzle=[...solved];
+
+    moves=0;
+    mistakes=0;
+    seconds=0;
+
+    started=false;
+    paused=false;
+
+    pauseOverlay.classList.remove("show");
+
+    message.textContent="";
+
+    updateStats();
+
+    render();
+}
+
+
+/* ============================
+   PLAY AGAIN
+============================ */
+
+function playAgain(){
+
+    winModal.classList.remove("show");
+
+    newGame();
+}
+
+
+/* ============================
+   HOME
+============================ */
+
+function goHome(){
+
+    winModal.classList.remove("show");
+
+    clearInterval(timer);
+
+    game.classList.remove("active");
+
+    home.classList.add("active");
+
+    updateBest();
+}
+
+
+/* ============================
+   KEYBOARD
+============================ */
+
+document.addEventListener("keydown",e=>{
+
+    if(!game.classList.contains("active"))
+        return;
+
+    if(paused) return;
+
+    const empty =
+        puzzle.indexOf(0);
+
+    const row=Math.floor(empty/4);
+    const col=empty%4;
+
+    let index=-1;
+
+    /*
+       Arrow Up
+    */
+
+    if(e.key==="ArrowUp" && row<3)
+        index=empty+4;
+
+    /*
+       Arrow Down
+    */
+
+    if(e.key==="ArrowDown" && row>0)
+        index=empty-4;
+
+    /*
+       Arrow Left
+    */
+
+    if(e.key==="ArrowLeft" && col<3)
+        index=empty+1;
+
+    /*
+       Arrow Right
+    */
+
+    if(e.key==="ArrowRight" && col>0)
+        index=empty-1;
+
+    if(index!==-1){
+
+        e.preventDefault();
+
+        move(index);
+    }
+
+});
+
+
+/* ============================
+   MOBILE SWIPE
+============================ */
+
+let touchStartX=0;
+let touchStartY=0;
+
+board.addEventListener(
+    "touchstart",
+    e=>{
+
+        const t=e.touches[0];
+
+        touchStartX=t.clientX;
+        touchStartY=t.clientY;
+
+    },
+    {passive:true}
+);
+
+
+board.addEventListener(
+    "touchend",
+    e=>{
+
+        const t=e.changedTouches[0];
+
+        const dx=t.clientX-touchStartX;
+        const dy=t.clientY-touchStartY;
+
+        if(Math.max(
+            Math.abs(dx),
+            Math.abs(dy)
+        )<30) return;
+
+        const empty =
+            puzzle.indexOf(0);
+
+        const row=Math.floor(empty/4);
+        const col=empty%4;
+
+        let index=-1;
+
+        /*
+          Swipe UP
+        */
+
+        if(Math.abs(dy)>Math.abs(dx) && dy<0 && row<3)
+            index=empty+4;
+
+        /*
+          Swipe DOWN
+        */
+
+        else if(Math.abs(dy)>Math.abs(dx) && dy>0 && row>0)
+            index=empty-4;
+
+        /*
+          Swipe LEFT
+        */
+
+        else if(Math.abs(dx)>Math.abs(dy) && dx<0 && col<3)
+            index=empty+1;
+
+        /*
+          Swipe RIGHT
+        */
+
+        else if(Math.abs(dx)>Math.abs(dy) && dx>0 && col>0)
+            index=empty-1;
+
+        if(index!==-1)
+            move(index);
+
+    },
+    {passive:true}
+);
+
+
+/* ============================
+   CONFETTI
+============================ */
+
+function createConfetti(){
+
+    const colors=[
+        "#00e5ff",
+        "#ff4081",
+        "#ffd740",
+        "#69f0ae",
+        "#7c4dff",
+        "#ff6d00"
+    ];
+
+    for(let i=0;i<100;i++){
+
+        const piece =
+            document.createElement("div");
+
+        piece.className="confetti";
+
+        piece.style.left =
+            Math.random()*100+"vw";
+
+        piece.style.background =
+            colors[
+                Math.floor(
+                    Math.random()*colors.length
+                )
+            ];
+
+        piece.style.animationDuration =
+            (2+Math.random()*3)+"s";
+
+        piece.style.animationDelay =
+            Math.random()*1+"s";
+
+        piece.style.transform =
+            `rotate(${Math.random()*360}deg)`;
+
+        document.body.appendChild(piece);
+
+        setTimeout(()=>{
+            piece.remove();
+        },5000);
+    }
+}
+
+
+/* ============================
+   INITIAL
+============================ */
+
+updateBest();
+
+</script>
+
+</body>
+</html>
+```
